@@ -1,7 +1,7 @@
 
 if ( NOT IS_WCI_PROJECT )
 
-  set(path "${CMAKE_SOURCE_DIR}")
+  set(path "${PROJECT_SOURCE_DIR}")
 
   if(NOT EXISTS ${path}/external/cmake-ci/cmake/target.cmake)
     execute_process(
@@ -13,7 +13,7 @@ if ( NOT IS_WCI_PROJECT )
         EXIT_CODE
       ERROR_QUIET
     )
-    
+
     if ( ${EXIT_CODE} EQUAL 0 )
       set(IS_WCI_PROJECT TRUE)
     else()
@@ -22,13 +22,14 @@ if ( NOT IS_WCI_PROJECT )
   else()
     set(IS_WCI_PROJECT TRUE)
   endif()
-  
+
   if ( IS_WCI_PROJECT )
     list(APPEND CMAKE_MODULE_PATH ${path}/external/cmake-ci/cmake)
+    list(APPEND CMAKE_MODULE_PATH ${path}/external/cmake-ci/goodies/cmake)
     list(APPEND CMAKE_MODULE_PATH ${path}/cmake)
     include(cmake-ci)
-    set( WCI_SUPERMODULE ON)
+    set( WCI_SUPERMODULE_MODE RECURSIVE)
     set( WCI_DIR "${path}")
   endif()
-  
-endif(NOT IS_WCI_PROJECT)
+
+endif()
