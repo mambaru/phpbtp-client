@@ -1,17 +1,4 @@
-set(VERSION_MAJOR "${${PROJECT_NAME}_VERSION_MAJOR}")
-set(VERSION_MINOR "${${PROJECT_NAME}_VERSION_MINOR}")
-set(VERSION_PATCH "${${PROJECT_NAME}_VERSION_PATCH}")
-
-message(STATUS "${PROJECT_VERSION}: ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
-
-if ( IS_DIRECTORY ${PROJECT_NAME} )
-  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/config/version.hpp.in"
-                "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}/version.hpp" )
-endif()
-
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/config/version.yml.in"
-               "${CMAKE_CURRENT_SOURCE_DIR}/version.yml" )
-
+include(${CMAKE_CURRENT_LIST_DIR}/version.cmake)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -22,6 +9,12 @@ configure_package_config_file(
   ${CMAKE_CURRENT_LIST_DIR}/../config/projectConfig.cmake.in ${PROJECT_NAME}Config.cmake
   INSTALL_DESTINATION ${package_config_destination}
 )
+
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../config/projectConfig.local.cmake.in")
+  file(READ "${CMAKE_CURRENT_LIST_DIR}/../config/projectConfig.local.cmake.in" _wci_local_config)
+  file(APPEND "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake" "\n${_wci_local_config}")
+  unset(_wci_local_config)
+endif()
 write_basic_package_version_file(
   ${PROJECT_NAME}ConfigVersion.cmake
   VERSION ${PROJECT_VERSION}

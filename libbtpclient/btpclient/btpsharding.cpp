@@ -147,7 +147,8 @@ bool btpsharding::release_meter(id_t id, size_t read_size )
   if ( _opt.suspend ) return false;
 
   this->pushout_by_timer_();
-  if ( id == 0 )
+  // Нет активных шардов: create_meter вернул bad_id, а деление на размер пустого списка недопустимо
+  if ( id == 0 || id == wrtstat::bad_id || _client_list.empty() )
     return false;
   auto cli = _client_list.at( id % _client_list.size() ).second;
   return cli->release_meter( id, read_size );
@@ -175,7 +176,8 @@ bool btpsharding::release_meter(
 
   if ( auto cli = this->get_client_(script, service, server, op) )
   {
-    cli->add_complex(script, service, server, op, span, itr->second.count, itr->second.write_size, read_size);
+    // Порядок аргументов add_complex: ..., count, read_size, write_size
+    cli->add_complex(script, service, server, op, span, itr->second.count, read_size, itr->second.write_size);
     _points_map.erase(itr);
     return true;
   }
@@ -223,13 +225,13 @@ std::string btpsharding::shard_name_(
 {
 
   std::string shard_name;
-  if ( int(_opt.shard_features) | int(shard_feature::script) )
+  if ( int(_opt.shard_features) & int(shard_feature::script) )
     shard_name += script;
-  if ( int(_opt.shard_features) | int(shard_feature::service) )
+  if ( int(_opt.shard_features) & int(shard_feature::service) )
     shard_name += service;
-  if ( int(_opt.shard_features) | int(shard_feature::server) )
+  if ( int(_opt.shard_features) & int(shard_feature::server) )
     shard_name += server;
-  if ( int(_opt.shard_features) | int(shard_feature::op) )
+  if ( int(_opt.shard_features) & int(shard_feature::op) )
     shard_name += op;
   return shard_name;
 }

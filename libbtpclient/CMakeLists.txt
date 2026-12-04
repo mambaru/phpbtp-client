@@ -1,4 +1,4 @@
-project(btpclient VERSION "0.9.8")
+project(btpclient)
 
 include(cmake-ci)
 
@@ -8,5 +8,3 @@ if ( BUILD_TESTING )
   enable_testing()
   add_subdirectory(tests)
 endif()
-
-include(install)

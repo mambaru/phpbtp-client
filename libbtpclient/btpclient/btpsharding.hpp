@@ -90,7 +90,7 @@ private:
   id_t _time_point_counter = 0;
 
   time_point _pushout_time;
-  std::atomic_bool _pushout_timer_flag;
+  std::atomic_bool _pushout_timer_flag{false};
   std::shared_ptr<std::thread> _pushout_thread;
   std::condition_variable _pushout_cv;
   mutable mutex_type _pushout_mutex;

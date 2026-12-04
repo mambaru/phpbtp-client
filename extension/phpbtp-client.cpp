@@ -139,7 +139,7 @@ try
   std::string server = get_string(params,2);
   std::string op = get_string(params,3);
   time_t ts = get_number<time_t>(params, 4, 1);
-  size_t count = get_number<size_t>(params, 5, 0);
+  size_t count = get_number<size_t>(params, 5, 1);
 
   bool res = wamba::btp::add_time(script, service, server, op, ts, count);
   return res;
@@ -158,7 +158,7 @@ try
   std::string server = get_string(params,2);
   std::string op = get_string(params,3);
   time_t size = get_number<time_t>(params, 4, 1);
-  size_t count = get_number<size_t>(params, 5, 0);
+  size_t count = get_number<size_t>(params, 5, 1);
 
   bool res = wamba::btp::add_size(script, service, server, op, size, count);
   return res;

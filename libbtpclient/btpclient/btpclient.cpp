@@ -23,8 +23,8 @@ stat_points_maps::meter_fun_t stat_points_maps::make_meter_fun_(const std::strin
     wrtstat::time_type /*now*/,
     wrtstat::value_type span,
     wrtstat::size_type count,
-    wrtstat::value_type /*readed*/,
-    wrtstat::value_type /*writed*/)
+    wrtstat::value_type readed,
+    wrtstat::value_type writed)
   {
     wrtstat::request::push p;
     p.name = name;
@@ -32,6 +32,26 @@ stat_points_maps::meter_fun_t stat_points_maps::make_meter_fun_(const std::strin
     p.data.push_back(span);
 
     req->data.push_back(std::move(p));
+
+    // Размеры отправляются так же, как в add_complex: отдельными метриками :write и :read.
+    // Нулевые значения не отправляем, чтобы не создавать пустые счётчики.
+    if ( writed != 0 )
+    {
+      wrtstat::request::push pw;
+      pw.name = name + ":write" + size_suffix;
+      pw.count = static_cast<wrtstat::size_type>(writed);
+      pw.data.push_back(writed);
+      req->data.push_back(std::move(pw));
+    }
+
+    if ( readed != 0 )
+    {
+      wrtstat::request::push pr;
+      pr.name = name + ":read" + size_suffix;
+      pr.count = static_cast<wrtstat::size_type>(readed);
+      pr.data.push_back(readed);
+      req->data.push_back(std::move(pr));
+    }
   };
 }
 
@@ -102,8 +122,9 @@ id_t stat_points_maps::create_meter(
 
 stat_points_maps::multi_push_ptr stat_points_maps::release_meter(id_t id, size_t read_size/*, bool force_pushout*/ )
 {
+  stat_points_maps::multi_push_ptr req;
   if ( _limit == 0 )
-    return nullptr;
+    return req;
 
   auto id_itr = std::lower_bound(_id_list.begin(), _id_list.end(), id, std::less<id_t>() );
   if ( id_itr != _id_list.end() && *id_itr == id)
@@ -112,7 +133,7 @@ stat_points_maps::multi_push_ptr stat_points_maps::release_meter(id_t id, size_t
   auto itr = _composite.find(id);
   if (itr == _composite.end() )
   {
-    return nullptr;
+    return req;
   }
   itr->second.set_read_size( static_cast<wrtstat::value_type>(read_size));
 
@@ -120,9 +141,9 @@ stat_points_maps::multi_push_ptr stat_points_maps::release_meter(id_t id, size_t
 
   auto push_itr = _push_map.find(id);
   if (push_itr == _push_map.end() )
-    return nullptr;
+    return req;
 
-  auto req = push_itr->second;
+  req = push_itr->second;
   _push_map.erase(push_itr);
   return req;
 }
